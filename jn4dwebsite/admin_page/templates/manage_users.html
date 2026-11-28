@@ -43,7 +43,7 @@
 
         <div class="card" style="width: 1100px">
           <div class="card-header">
-            <h2 class="fw-bold">Manage Users</h2>
+            <h2 class="fw-bold">Users</h2>
           </div>
           <div class="card-body">
             {% csrf_token %}
@@ -77,7 +77,7 @@
                   <td>{{ userpro.firstName }}</td>
                   <td>{{ userpro.lastName }}</td>
                   <td>{{ userpro.email }}</td>
-                  <td>{{ userpro.dateOfBirth }}</td>
+                  <td>{{ userpro.dateOfBirth|date:"Y-m-d" }}</td>
                   <td>{{ userpro.phoneNumber }}</td>
                   <td>
                     {% if user.is_superuser %}

@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.template import loader
-from .models import Header, Carousel, Category, Product, Item, Placeholder, UserProfile, SizeTerm, Cart, User, SavedAddress, Order, Voucher, Wishlist
+from .models import Header, Carousel, Category, Product, Item, Placeholder, UserProfile, SizeTerm, Cart, User, SavedAddress, Order, Voucher, Wishlist, Supply
 from django.contrib import messages
 from django.template.exceptions import TemplateDoesNotExist
 import re
@@ -17,9 +17,9 @@ import requests
 from django_countries import countries
 from django.core.exceptions import ObjectDoesNotExist
 from decimal import Decimal
-from django.db.models import OuterRef, Subquery
+from django.db.models import OuterRef, Subquery, Sum, Q, F, Value
+from django.db.models.functions import Coalesce
 from django.utils import timezone
-from django.db.models import Q
 from django.core.paginator import Paginator
 from itertools import groupby
 import os
@@ -140,6 +140,29 @@ def viewSpecifications(request, pk):
         placeholders = Placeholder.objects.all()
         variations = Item.objects.filter(product__id=product.id)
         sizeTerm = SizeTerm.objects.filter(productSize_id=items.size)
+        supply_qty = (
+                Supply.objects
+                .filter(
+                    sizeTerm_id=OuterRef('sizeterm_pk'),
+                    product_id=OuterRef('product_id'),
+                    sizeTerm__isnull=False,
+                )
+                .values('sizeTerm_id')
+                .annotate(total=Sum('quantity'))
+                .values('total')
+            )
+
+        item_size = (
+            Item.objects
+            .filter(id=pk)
+            .select_related('size', 'product', 'category')
+            .annotate(
+                sizeterm_pk=F('size__sizeterm__id'),
+                term_acronym=F('size__sizeterm__acronym'),
+            )
+            .annotate(sizeterm_qty=Coalesce(Subquery(supply_qty), Value(0)))
+            .order_by('id', 'sizeterm_pk')
+        )
         
         context = {
             'headers': headers,
@@ -149,6 +172,7 @@ def viewSpecifications(request, pk):
             'placeholders': placeholders,
             'variations': variations,
             'sizeTerm': sizeTerm,
+            'item_size': item_size,
         }
         return render(request, 'product_specifications.html', context)
     else:

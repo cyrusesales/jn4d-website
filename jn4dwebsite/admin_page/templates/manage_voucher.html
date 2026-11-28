@@ -44,8 +44,9 @@
                   <th>Code</th>
                   <th>Amount</th>
                   <th>Status</th>
-                  <th>Created Date</th>
+                  <th>Date Created</th>
                   <th>Expiration Date</th>
+                  <th>Redeemed By</th>
                   {% if user.is_superuser %}
                   <th>Actions</th>
                   {% endif %}
@@ -57,8 +58,18 @@
                   <td>{{ voucher.code }}</td>
                   <td>{{ voucher.amount }}</td>
                   <td>{{ voucher.status }}</td>
-                  <td>{{ voucher.created_at }}</td>
-                  <td>{{ voucher.expiry_date }}</td>
+                  <td>{{ voucher.created_at|date:"Y-m-d H:i:s"  }}</td>
+                  <td>{{ voucher.expiry_date|date:"Y-m-d H:i:s"  }}</td>
+                  {% if voucher.user_id %}
+                  {% for customer in userprofiles %}
+                  {% if voucher.user_id == customer.user_id %}
+                  <td>{{ customer.firstName }} {{ customer.lastName }}</td>
+                  
+                  {% endif %}
+                  {% endfor %}
+                  {% else %}
+                  <td>N/A</td>
+                  {% endif %}
                   {% if user.is_superuser %}
                   <td>
                     <a href="{% url "edit-voucher" voucher.id %}" class="btn btn-success px-0 py-0" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit Voucher">

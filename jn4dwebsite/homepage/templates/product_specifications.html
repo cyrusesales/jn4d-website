@@ -39,15 +39,41 @@
         border: 1px solid rgb(229, 228, 226);
     }
 
+    /* Hover effect for available sizes only */
+    .size:not(:disabled):hover {
+        border: 1px solid black;
+        background-color: rgb(229, 228, 226);
+    }
+
+    /* Disabled size when stock is zero */
+    .size:disabled {
+        background-color: red;
+        color: white;
+        border-color: darkred;
+        cursor: not-allowed;
+        opacity: 0.6;
+        pointer-events: none;
+    }
+
+    /* If stock is zero */
+    .size.out-of-stock {
+        background-color: ;
+        color: black;
+        border: ;
+        cursor: not-allowed;
+        opacity: 0.6;
+        pointer-events: none;
+    }
+
     a {
         text-decoration: none;
         color: black;
     }
-
-    .size:hover {
+    
+    {% comment %} .size:hover {
         border: 1px solid black;
         background-color: rgb(229, 228, 226);
-    }
+    } {% endcomment %}
 
     .size.active {
         border: 1px solid black;
@@ -149,11 +175,13 @@
                             <p class="text-start">Size: </p>
 
                             <div class="row">
-                                {% for size in sizeTerm %}
-                                    <div class="col-md-3 px-0" style="width: 75px;">
-                                        <div class="size " data-size="{{ size.acronym }}">
+                                {% for size in item_size %}
+                                    <div class="col-md-3 px-0" style="width: 75px;" >
+                                        <div class="size {% if size.sizeterm_qty == 0 %}out-of-stock{% endif %}" data-size="{{ size.term_acronym }}" {% if size.sizeterm_qty %}disabled{% endif %}>
                                             <div class="" >
-                                                <p class="m-1 p-3">{{ size.acronym }}</p>
+                                                <p class="m-1 p-3">{{size.term_acronym}}</p>
+                                                {% comment %} <p class="m-1 p-3">{{ size.sizeterm_qty }}</p> {% endcomment %}
+                                                
                                             </div>
 
                                         </div>

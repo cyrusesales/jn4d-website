@@ -798,7 +798,7 @@ def getSizeTerm(request):
 
 def viewVouchers(request):
     headers = Header.objects.all()
-    vouchers = Voucher.objects.all().order_by('id')
+    vouchers = Voucher.objects.all().order_by('-created_at')
 
     paginator = Paginator(vouchers, 10)
     page_number = request.GET.get('page')
