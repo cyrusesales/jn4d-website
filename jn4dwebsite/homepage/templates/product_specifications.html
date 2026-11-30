@@ -57,9 +57,9 @@
 
     /* If stock is zero */
     .size.out-of-stock {
-        background-color: ;
+        background-color: rgb(229, 228, 226);
         color: black;
-        border: ;
+        border-color: ;
         cursor: not-allowed;
         opacity: 0.6;
         pointer-events: none;
@@ -77,7 +77,7 @@
 
     .size.active {
         border: 1px solid black;
-        background-color: rgb(229, 228, 226);
+        background-color: 
     }
 
     .variation {
@@ -170,15 +170,17 @@
                             <input type="hidden" name="item_image" value={{ items.image.url }}>
                             <input type="hidden" name="selling_price" value={{ items.selling_price }}>
 
-                            <input type="hidden" name="selected_size" id="selected_size">
+                            <input type="hidden" name="selected_size" id="selected_size" required>
 
                             <p class="text-start">Size: </p>
 
                             <div class="row">
                                 {% for size in item_size %}
                                     <div class="col-md-3 px-0" style="width: 75px;" >
-                                        <div class="size {% if size.sizeterm_qty == 0 %}out-of-stock{% endif %}" data-size="{{ size.term_acronym }}" {% if size.sizeterm_qty %}disabled{% endif %}>
-                                            <div class="" >
+                                        <div class="size {% if size.sizeterm_qty == 0 %}out-of-stock{% endif %}" 
+                                        data-size="{{ size.term_acronym }}"
+                                        data-stock="{{ size.sizeterm_qty }}">
+                                            <div>
                                                 <p class="m-1 p-3">{{size.term_acronym}}</p>
                                                 {% comment %} <p class="m-1 p-3">{{ size.sizeterm_qty }}</p> {% endcomment %}
                                                 
@@ -192,7 +194,7 @@
                             <br>
                             <p class="text-start">Quantity: </p>
                             <div class="row mb-3 mt-3">
-                                <input type="number" name="quantity" value="1" min="1" class="form-control" style="width:100px">
+                                <input type="number" id="quantity" name="quantity" value="1" min="1" max="" class="form-control" style="width:100px">
                             </div>
                             <br>
                             <br>
@@ -267,9 +269,15 @@
 <script>
 const sizes = document.querySelectorAll('.size');
 const selectedSizeInput = document.getElementById('selected_size');
+const quantityInput = document.getElementById('quantity');
 
     sizes.forEach(size => {
         size.addEventListener('click', function () {
+
+            // Prevent selecting out-of-stock sizes
+            if (parseInt(this.dataset.stock) <= 0) {
+                return;
+            }
 
             // remove active from all
             sizes.forEach(s => s.classList.remove('active'));
@@ -279,8 +287,26 @@ const selectedSizeInput = document.getElementById('selected_size');
 
             // Save selected size
             selectedSizeInput.value = this.dataset.size;
+
+            // Get stock quantity of selected size
+            const stock = parseInt(this.dataset.stock)
+
+            // Set maximum quantity based on selected size stock
+            quantityInput.max = stock;
+
+            // Reset quantity to 1 when changing size
+            quantityInput.value = 1;
         });
     });
+
+// Prevent quantity from exceeding stock
+quantityInput.addEventListener('input', function() {
+    const maxStock = parseInt(this.max);
+
+    if (this.value !== '' && parseInt(this.value) > maxStock) {
+        this.value = maxStock;
+    }
+})
 
 
 </script>

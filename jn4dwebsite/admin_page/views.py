@@ -1002,7 +1002,7 @@ def manageOrders(request):
     page_number2 = request.GET.get('page')
     page_obj_search = paginator2.get_page(page_number2)
 
-    orders = Order.objects.all().order_by('id')
+    orders = Order.objects.all().order_by('-id')
     for order in orders:
         order.cart_status = Cart.objects.filter(
             order_id=order.id
