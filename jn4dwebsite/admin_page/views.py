@@ -1298,3 +1298,29 @@ def addCourierService(request):
     }
 
     return render(request, 'add_courierservice.html', context)
+
+
+def editCourierService(request, pk):
+    headers = Header.objects.all()
+    couriers = CourierService.objects.get(id=pk)
+
+    status_choices = [
+        ('active', 'Active'),
+        ('inactive', 'Inactive')
+    ]
+
+    if request.method == "POST":
+        couriers.name = request.POST.get('name')
+        couriers.description = request.POST.get('description')
+        couriers.status = request.POST.get('status_dropdown')
+        couriers.save()
+        messages.success(request, f"{couriers.name} updated successfully!")
+        return redirect('view-courierservice')
+
+    context = {
+        'headers': headers,
+        'status_choices': status_choices,
+        'couriers': couriers,
+    }
+
+    return render(request, 'edit_courierservice.html', context)

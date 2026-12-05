@@ -238,6 +238,7 @@ class Role(models.Model):
 class CourierService(models.Model):
     name = models.CharField(max_length=100, blank=True, null=True)
     description = models.CharField(max_length=100, blank=True, null=True)
+    status = models.CharField(max_length=20, default='active', blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True, blank=True, null=True)
 
     def __str__(self):

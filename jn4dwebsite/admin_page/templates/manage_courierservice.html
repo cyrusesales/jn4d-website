@@ -47,6 +47,7 @@
                   <th>ID</th>
                   <th>Name</th>
                   <th>Description</th>
+                  <th>Status</th>
                   <th>Date Created</th>
                   {% if user.is_superuser %}
                   <th>Actions</th>
@@ -59,16 +60,17 @@
                   <td>{{ courier.id }}</td>
                   <td>{{ courier.name }}</td>
                   <td>{{ courier.description }}</td>
+                  <td>{{ courier.status }}</td>
                   <td>{{ courier.created_at|date:"Y-m-d H:i:s"  }}</td>
 
                   {% if user.is_superuser %}
                   <td>
-                    <a href="" class="btn btn-success px-0 py-0" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit Voucher">
+                    <a href="{% url "edit-courierservice" courier.id %}" class="btn btn-success px-0 py-0" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit Courier Service">
                       <svg class="bi m-2" width="16" height="16">
                         <use xlink:href="#edit"><!--Edit--></use>
                       </svg>
                     </a>
-                    <button type="button" class="btn btn-danger px-0 py-0" data-bs-toggle="modal" data-bs-target="#staticBackdrop" data-bs-toggle="tooltip" data-bs-placement="top" title="Delete Voucher">
+                    <button type="button" class="btn btn-danger px-0 py-0" data-bs-toggle="modal" data-bs-target="#staticBackdrop" data-bs-toggle="tooltip" data-bs-placement="top" title="Delete Courier Service">
                       <svg class="bi m-2" width="16" height="16">
                         <use xlink:href="#delete"></use>
                       </svg>
