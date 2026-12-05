@@ -236,6 +236,7 @@ def viewCheckout(request, pk):
     headers = Header.objects.all()
     userprofile = UserProfile.objects.get(user_id=pk)
     cart_items = Cart.objects.filter(user_id=pk).order_by('created_at').filter(status='cart')
+
     
     # voucher = Voucher.objects.all()
     applied_codes = request.session.get('applied_vouchers', [])

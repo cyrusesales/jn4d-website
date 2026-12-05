@@ -72,4 +72,9 @@ urlpatterns = [
     path('ajax/get-products/', views.get_products, name='get-products'),
     path('ajax/get-items/', views.get_items, name='get-items'),
     path('ajax/get-size/', views.get_size, name='get-size'),
+
+    path('view-courierservice/', views.viewCourierService, name='view-courierservice'),
+    # path('add-courierservice/', views.addCourierService, name='add-courierservice'),
+    # path('edit-courierservice/', views.editCourierService, name='edit-courierservice'),
+    # path('delete-courierservice/', views.deleteCourierService, name='delete-courierservice'),
 ]

@@ -235,6 +235,14 @@ class Role(models.Model):
     def __str__(self):
         return str(self.name)
 
+class CourierService(models.Model):
+    name = models.CharField(max_length=100, blank=True, null=True)
+    description = models.CharField(max_length=100, blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True, blank=True, null=True)
+
+    def __str__(self):
+        return str(self.name)
+
 class Supply(models.Model):
     item = models.ForeignKey(Item, on_delete=models.PROTECT, blank=True, null=True)
     product = models.ForeignKey(Product, on_delete=models.PROTECT, blank=True, null=True)

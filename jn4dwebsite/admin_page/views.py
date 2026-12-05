@@ -2,7 +2,7 @@ from django.template import loader
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from homepage.forms import HeaderForm
-from homepage.models import Header, Carousel, Category, Product, Item, Placeholder, UserProfile, User, ProductSize, SizeTerm, Voucher, Role, Cart, Wishlist, Order, Supply
+from homepage.models import Header, Carousel, Category, Product, Item, Placeholder, UserProfile, User, ProductSize, SizeTerm, Voucher, Role, Cart, Wishlist, Order, Supply, CourierService
 from django.contrib import messages
 import os
 from decimal import Decimal
@@ -939,7 +939,7 @@ def deleteRoles(request, pk):
 
 def manageCart(request):
     headers = Header.objects.all()
-    carts = Cart.objects.filter(status='cart').order_by('id')
+    carts = Cart.objects.filter(status='cart').order_by('-id')
 
     paginator = Paginator(carts, 10)
     page_number = request.GET.get('page')
@@ -954,7 +954,7 @@ def manageCart(request):
 
 def manageWishlists(request):
     headers = Header.objects.all()
-    wishlists = Wishlist.objects.all()
+    wishlists = Wishlist.objects.all().order_by('-id')
 
     paginator = Paginator(wishlists, 10)
     page_number = request.GET.get('page')
@@ -1099,7 +1099,7 @@ def manageInventory(request):
         )
         .annotate(ordered=Coalesce(Subquery(ordered_qty), Value(0)))
         .annotate(supplied=Coalesce(Subquery(supply_qty), Value(0)))
-        .annotate(supplystatus=Coalesce(Subquery(supply_status), Value("N/A")))
+        .annotate(supplystatus=Coalesce(Subquery(supply_status), Value("Out of Stock")))
         .annotate(supplylocation=Coalesce(
             Subquery(supply_location, output_field=TextField()), 
             Value("N/A", output_field=TextField()),
@@ -1264,3 +1264,18 @@ def get_size(request):
     
     return JsonResponse(size_data, safe=False)
 
+def viewCourierService(request):
+    headers = Header.objects.all()
+    couriers = CourierService.objects.all().order_by('-created_at')
+
+    paginator = Paginator(couriers, 10)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
+    context = {
+        'headers': headers,
+        'couriers': couriers,
+        'page_obj': page_obj,
+    }
+
+    return render(request, 'manage_courierservice.html', context)
