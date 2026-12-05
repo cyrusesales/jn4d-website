@@ -63,7 +63,7 @@
 
                   {% if user.is_superuser %}
                   <td>
-                    <a href="{% url "edit-voucher" voucher.id %}" class="btn btn-success px-0 py-0" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit Voucher">
+                    <a href="" class="btn btn-success px-0 py-0" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit Voucher">
                       <svg class="bi m-2" width="16" height="16">
                         <use xlink:href="#edit"><!--Edit--></use>
                       </svg>
@@ -91,7 +91,7 @@
                               </svg>
                               Close
                             </button>
-                            <a href="{% url "delete-voucher" voucher.id %}" class="btn btn-danger">
+                            <a href="" class="btn btn-danger">
                               <svg class="bi m-1" width="15" height="15">
                                 <use xlink:href="#delete"></use>
                               </svg>
@@ -200,7 +200,7 @@
             </nav>
 
             {% if user.is_superuser %}
-            <a href="{% url "add-voucher" %}" class="btn btn-primary">
+            <a href="{% url "add-courierservice" %}" class="btn btn-primary">
               <svg class="bi m-1" width="15" height="15">
                 <use xlink:href="#add"><!--Add--></use>
               </svg>

@@ -74,7 +74,7 @@ urlpatterns = [
     path('ajax/get-size/', views.get_size, name='get-size'),
 
     path('view-courierservice/', views.viewCourierService, name='view-courierservice'),
-    # path('add-courierservice/', views.addCourierService, name='add-courierservice'),
+    path('add-courierservice/', views.addCourierService, name='add-courierservice'),
     # path('edit-courierservice/', views.editCourierService, name='edit-courierservice'),
     # path('delete-courierservice/', views.deleteCourierService, name='delete-courierservice'),
 ]

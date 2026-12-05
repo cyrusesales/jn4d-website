@@ -1279,3 +1279,22 @@ def viewCourierService(request):
     }
 
     return render(request, 'manage_courierservice.html', context)
+
+
+def addCourierService(request):
+    headers = Header.objects.all()
+    couriers = CourierService.objects.all()
+
+    if request.method == "POST":
+        couriers = CourierService()
+        couriers.name = request.POST.get("name")
+        couriers.description = request.POST.get("description")
+        couriers.save()
+        messages.success(request, f"{couriers.name} successfully added!")
+        return redirect("view-courierservice")
+    context = {
+        'headers': headers,
+        'couriers': couriers
+    }
+
+    return render(request, 'add_courierservice.html', context)
