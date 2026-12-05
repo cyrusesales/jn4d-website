@@ -1324,3 +1324,10 @@ def editCourierService(request, pk):
     }
 
     return render(request, 'edit_courierservice.html', context)
+
+
+def deleteCourierService(request, pk):
+    courier = CourierService.objects.get(id=pk)
+    courier.delete()
+    messages.success(request, f"{courier.name} has been deleted!")
+    return redirect('view-courierservice')
