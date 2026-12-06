@@ -1164,6 +1164,8 @@ def changeCourierService(request, pk):
 def addSupplies(request):
     headers = Header.objects.all()
     categories = Category.objects.all()
+    courier_choices = CourierService.objects.all()
+    inspector_choices = UserProfile.objects.filter(role='Inspector')
 
     if request.method == "POST":
         print(request.POST)
@@ -1174,7 +1176,11 @@ def addSupplies(request):
         sizeTerm_id = request.POST.get("sizeTerm_id")
         location = request.POST.get("location", "").strip()
         quantity = int(request.POST.get('quantity',1))
-        
+        courier = request.POST.get("courier_dropdown")
+        delivered_via = request.POST.get("delivered_via")
+        delivered_by = request.POST.get("delivered_by")
+        remarks = request.POST.get("remarks")
+        inspected_by = request.POST.get("inspector_dropdown")
 
         errors = []
         if not category_id:
@@ -1187,6 +1193,16 @@ def addSupplies(request):
             errors.append("Please select a size.")
         if not location:
             errors.append("Location is required.")
+        if not courier:
+            errors.append("Courier is required.")
+        if not delivered_via:
+            errors.append("Delivered via is required")
+        if not delivered_by:
+            errors.append("Delivered by is required")
+        if not remarks:
+            errors.append("Remarks is required.")
+        if not inspected_by:
+            errors.append("Inspector is required.")
 
         # Server-side check of the whole chain: item -> product -> category
         if category_id and product_id and item_id and not Item.objects.filter(
@@ -1214,6 +1230,11 @@ def addSupplies(request):
                 "selected_item": item_id,
                 "selected_size": sizeTerm_id,
                 "location": location,
+                "courier": courier,
+                "delivered_via": delivered_via,
+                "delivered_by": delivered_by,
+                "remarks": remarks,
+                "inspected_by": inspected_by,
             })
 
 
@@ -1225,6 +1246,11 @@ def addSupplies(request):
             sizeTerm_id=sizeTerm_id,
             quantity=quantity,
             location=location,
+            courier=courier,
+            delivered_via=delivered_via,
+            delivered_by=delivered_by,
+            remarks=remarks,
+            inspected_by=inspected_by,
         )
         messages.success(request, "Saved successfully.")
         return redirect("manage-supplies")
@@ -1235,6 +1261,8 @@ def addSupplies(request):
         'products': Product.objects.none(),
         'items': Item.objects.none(),
         'sizes': SizeTerm.objects.none(),
+        'courier_choices': courier_choices,
+        'inspector_choices': inspector_choices
     }
 
     return render(request, 'add_supplies.html', context)

@@ -119,6 +119,54 @@ select {
                 <input type="text" name="location" class="form-control" />
               </div>
               
+              <div class="mb-3 col">
+                <div class="row">
+                  <label for="sizeTerm" class="form-label">Courier Service</label>
+                </div>
+                <div class="row" class="form-control ms-2" style="width: 685px;" >
+                  <select name="courier_dropdown" id="courier_dropdown" style="width: 685px; margin-left: 10px;">
+                    <option value="" >--Select Courier Service--</option>
+                    {% for courier in courier_choices %}
+                      <option value="{{ courier.name }}" >
+                        {{ courier.name }}
+                      </option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="" class="form-label">Delivered via</label>
+                <input type="text" name="delivered_via" class="form-control" />
+              </div>
+
+              <div class="mb-3">
+                <label for="" class="form-label">Delivered by</label>
+                <input type="text" name="delivered_by" class="form-control" />
+              </div>
+
+              <div class="mb-3">
+                <label for="" class="form-label">Remarks</label>
+                <input type="text" name="remarks" class="form-control" />
+              </div>
+
+              <div class="mb-3 col">
+                <div class="row">
+                  <label for="" class="form-label">Inspected by</label>
+                </div>
+                <div class="row" class="form-control ms-2" style="width: 685px;" >
+                  <select name="inspector_dropdown" id="inspector_dropdown" style="width: 685px; margin-left: 10px;">
+                    <option value="" >--Select Inspector--</option>
+                    {% for inspector in inspector_choices %}
+                      <option value="{{ inspector.firstName }} {{ inspector.lastName }}" >
+                        {{ inspector.firstName }} {{ inspector.lastName }}
+                      </option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+
+
               <!--Below Buttons-->
               <button type="submit" class="btn btn-primary">
                 <svg class="bi m-1" width="15" height="15">

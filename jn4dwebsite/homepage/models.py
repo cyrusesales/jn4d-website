@@ -81,7 +81,7 @@ class Item(models.Model):
     category = models.ForeignKey(Category, on_delete=models.CASCADE)
     size = models.ForeignKey(ProductSize, on_delete=models.CASCADE, blank=True, null=True)
     itemName = models.CharField(max_length=100, blank=True, null=True)
-    description = models.CharField(max_length=300, blank=True, null=True)
+    description = models.CharField(max_length=500, blank=True, null=True)
     image = models.ImageField(upload_to='items/',blank=True, null=True)
     image1 = models.ImageField(upload_to='items/',blank=True, null=True)
     image2 = models.ImageField(upload_to='items/',blank=True, null=True)
