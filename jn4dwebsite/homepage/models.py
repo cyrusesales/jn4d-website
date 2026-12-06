@@ -255,6 +255,11 @@ class Supply(models.Model):
     location = models.CharField(max_length=200, blank=True, null=True)
     status = models.CharField(max_length=20, default='In Stock', blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True, blank=True, null=True)
+    courier = models.CharField(max_length=50, blank=True, null=True)
+    delivered_via = models.CharField(max_length=20, default='truck', blank=True, null=True)
+    delivered_by = models.CharField(max_length=50, blank=True, null=True)
+    remarks = models.CharField(max_length=200, blank=True, null=True)
+    inspected_by = models.CharField(max_length=50, blank=True, null=True)
 
     def __str__(self):
         return str(self.item.itemName)

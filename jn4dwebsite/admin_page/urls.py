@@ -77,4 +77,6 @@ urlpatterns = [
     path('add-courierservice/', views.addCourierService, name='add-courierservice'),
     path('edit-courierservice/<str:pk>', views.editCourierService, name='edit-courierservice'),
     path('delete-courierservice/<str:pk>', views.deleteCourierService, name='delete-courierservice'),
+
+    path('change-courierservice/<str:pk>', views.changeCourierService, name='change-courierservice'),
 ]

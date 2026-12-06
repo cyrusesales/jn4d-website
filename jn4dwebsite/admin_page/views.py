@@ -1125,6 +1125,8 @@ def manageInventory(request):
 
 def manageSupplies(request):
     headers = Header.objects.all()
+    courier_choices = CourierService.objects.all()
+
     supplies = (
         Supply.objects
         .select_related('sizeTerm')
@@ -1142,9 +1144,21 @@ def manageSupplies(request):
         'headers': headers,
         'supplies': supplies,
         'page_obj': page_obj,
+        'courier_choices': courier_choices,
     }
 
     return render(request, 'manage_supplies.html', context)
+
+@login_required
+def changeCourierService(request, pk):
+    if request.method == "POST":
+        courier = request.POST.get("courier_dropdown")
+        supply = Supply.objects.get(id=pk)
+        supply.courier = courier
+        supply.save()
+
+        messages.success(request, "Courier has been updated successfully!")
+        return redirect("manage-supplies")
 
 
 def addSupplies(request):
