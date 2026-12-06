@@ -653,7 +653,7 @@ def changeUserRole(request, pk):
             user.save()
         userprofile.save()
 
-        messages.success(request, "Role updated successfully!")
+        messages.success(request, f"Role of {user.username} has been updated successfully!")
         return redirect("manage-users")
 
 def manageProductSize(request):

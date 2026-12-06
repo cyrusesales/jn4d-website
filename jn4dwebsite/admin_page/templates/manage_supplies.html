@@ -77,9 +77,9 @@
                   <th>Officer</th>
                   <th>Date</th>
                   <th>Courier</th>
-                  {% if user.is_superuser %}
+                  {% comment %} {% if user.is_superuser %} {% endcomment %}
                   <th>Action</th>
-                  {% endif %}
+                  {% comment %} {% endif %} {% endcomment %}
                 </tr>
               </thead>
               <tbody>
@@ -105,9 +105,9 @@
                   <td>{{ supply.status }}</td>
                   {% comment %} <td>{{ supply.user}}</td> {% endcomment %}
                   {% for officer in userprofiles %}
-                  {% if supply.user_id == officer.user_id %}
-                  <td>{{ officer.firstName }} {{ officer.lastName }}</td>
-                  {% endif %}
+                    {% if supply.user_id == officer.user_id %}
+                    <td>{{ officer.firstName }} {{ officer.lastName }}</td>
+                    {% endif %}
                   {% endfor %}
                   <td>{{ supply.created_at|date:"Y-m-d H:i:s"  }}</td>
                   
@@ -126,13 +126,60 @@
                     {% endif %}
                   </td>
                   
-                  {% if user.is_superuser %}
+                  
                   <td>
-                    <a href="" class="btn btn-dark px-0 py-0" data-bs-toggle="tooltip" data-bs-placement="top" title="More Details">
+                    <a href="" class="btn btn-dark px-0 py-0" data-bs-toggle="modal" data-bs-target="#staticBackdrop" data-bs-toggle="tooltip" data-bs-placement="top" title="More Details">
                       <svg class="bi m-2" width="16" height="16">
                         <use xlink:href="#more"><!--Edit--></use>
                       </svg>
                     </a>
+                    <!--Modal-->
+                    <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+                      <div class="modal-dialog">
+                        <div class="modal-content">
+                          <div class="modal-header">
+                            <h1 class="modal-title fs-5" id="staticBackdropLabel">{{ supply.item.itemName }}</h1>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                          </div>
+                          <div class="modal-body">
+                    
+                            <div class="form mb-3">
+                              <label class="" for="" style="text: bold;">Delivered via</label>
+                              <input type="text" class="form-control" value="{{ supply.delivered_via }}" disabled style="background-color: white;">
+                            </div>
+                            <div class="form mb-3">
+                              <label class="" for="" style="text: bold;">Delivered by</label>
+                              <input type="text" class="form-control" value="{{ supply.delivered_by }}" disabled style="background-color: white;">
+                            </div>
+                            <div class="form mb-3">
+                              <label class="" for="" style="text: bold;">Remarks</label>
+                              <input type="text" class="form-control" value="{{ supply.remarks }}" disabled style="background-color: white;">
+                            </div>
+                            <div class="form mb-3">
+                              <label class="" for="" style="text: bold;">Inspected by</label>
+                              <input type="text" class="form-control" value="{{ supply.inspected_by }}" disabled style="background-color: white;">
+                            </div>
+                            
+                          </div>
+
+
+
+
+                          <div class="modal-footer">
+                            <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                              <svg class="bi m-1" width="15" height="15">
+                                <use xlink:href="#close"></use>
+                              </svg>
+                              Close
+                            </button>
+                            
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+
+                    {% if user.is_superuser %}
                     <a href="" class="btn btn-success px-0 py-0" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit Supply">
                       <svg class="bi m-2" width="16" height="16">
                         <use xlink:href="#edit"><!--Edit--></use>
@@ -171,8 +218,9 @@
                         </div>
                       </div>
                     </div>
+                    {% endif %}
                   </td>
-                  {% endif %}
+                  
                 </tr>
                   
                 {% endfor %}
