@@ -251,7 +251,7 @@ class Supply(models.Model):
     sizeTerm = models.ForeignKey(SizeTerm, on_delete=models.PROTECT, blank=True, null=True)
     user = models.ForeignKey(User, on_delete=models.PROTECT, blank=True, null=True)
     userprofile = models.ForeignKey(UserProfile, on_delete=models.PROTECT, blank=True, null=True)
-    quantity = models.PositiveIntegerField(default=1)
+    quantity = models.PositiveIntegerField(default=1, blank=True, null=True)
     location = models.CharField(max_length=200, blank=True, null=True)
     status = models.CharField(max_length=20, default='In Stock', blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True, blank=True, null=True)

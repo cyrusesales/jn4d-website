@@ -1126,6 +1126,7 @@ def manageInventory(request):
 def manageSupplies(request):
     headers = Header.objects.all()
     courier_choices = CourierService.objects.all()
+    inspector_choices = UserProfile.objects.filter(role='Inspector')
 
     supplies = (
         Supply.objects
@@ -1145,6 +1146,7 @@ def manageSupplies(request):
         'supplies': supplies,
         'page_obj': page_obj,
         'courier_choices': courier_choices,
+        'inspector_choices': inspector_choices,
     }
 
     return render(request, 'manage_supplies.html', context)
@@ -1322,6 +1324,21 @@ def viewCourierService(request):
 
     return render(request, 'manage_courierservice.html', context)
 
+
+def editSupplies(request, pk):
+    supply = Supply.objects.get(id=pk)
+    if request.method == 'POST':
+        supply.quantity = request.POST.get("quantity")
+        supply.location = request.POST.get("location")
+        supply.courier = request.POST.get("courier_dropdown")
+        supply.delivered_via = request.POST.get("delivered_via")
+        supply.delivered_by = request.POST.get("delivered_by")
+        supply.remarks = request.POST.get("remarks")
+        supply.inspected_by = request.POST.get("inspector_dropdown")
+        supply.save()
+        messages.success(request, f"{supply.item.itemName} has been updated.")
+
+    return redirect('manage-supplies')
 
 def addCourierService(request):
     headers = Header.objects.all()

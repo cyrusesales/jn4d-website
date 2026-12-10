@@ -50,6 +50,10 @@
   <symbol id="more" viewBox="0 0 16 16" fill="currentColor">
     <path d="M3 9.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3"/>
   </symbol>
+  <symbol id="save" viewBox="0 0 16 16" fill="currentColor">
+    <path d="M0 1.5A1.5 1.5 0 0 1 1.5 0H3v5.5A1.5 1.5 0 0 0 4.5 7h7A1.5 1.5 0 0 0 13 5.5V0h.086a1.5 1.5 0 0 1 1.06.44l1.415 1.414A1.5 1.5 0 0 1 16 2.914V14.5a1.5 1.5 0 0 1-1.5 1.5H14v-5.5A1.5 1.5 0 0 0 12.5 9h-9A1.5 1.5 0 0 0 2 10.5V16h-.5A1.5 1.5 0 0 1 0 14.5z"/>
+    <path d="M3 16h10v-5.5a.5.5 0 0 0-.5-.5h-9a.5.5 0 0 0-.5.5zm9-16H4v5.5a.5.5 0 0 0 .5.5h7a.5.5 0 0 0 .5-.5zM9 1h2v4H9z"/>
+  </symbol>
 </svg>
 <section class="section">
   <div class="container">
@@ -76,7 +80,7 @@
                   <th>Status</th>
                   <th>Officer</th>
                   <th>Date</th>
-                  <th>Courier</th>
+                  {% comment %} <th>Courier</th> {% endcomment %}
                   {% comment %} {% if user.is_superuser %} {% endcomment %}
                   <th>Action</th>
                   {% comment %} {% endif %} {% endcomment %}
@@ -111,7 +115,7 @@
                   {% endfor %}
                   <td>{{ supply.created_at|date:"Y-m-d H:i:s"  }}</td>
                   
-                  <td>
+                  {% comment %} <td>
                     {% if user.is_superuser %}
                     <form method="POST" action="{% url "change-courierservice" supply.id %}" id="status_form">
                       {% csrf_token %}
@@ -124,25 +128,29 @@
                     {% else %}
                     {{ supply.courier }}
                     {% endif %}
-                  </td>
+                  </td> {% endcomment %}
                   
                   
                   <td>
-                    <a href="" class="btn btn-dark px-0 py-0" data-bs-toggle="modal" data-bs-target="#staticBackdrop" data-bs-toggle="tooltip" data-bs-placement="top" title="More Details">
+                    <!--Mode Details Button-->
+                    <a href="" class="btn btn-dark px-0 py-0" data-bs-toggle="modal" data-bs-target="#staticBackdrop-more-{{ supply.id }}" data-bs-toggle="tooltip" data-bs-placement="top" title="More Details">
                       <svg class="bi m-2" width="16" height="16">
-                        <use xlink:href="#more"><!--Edit--></use>
+                        <use xlink:href="#more"></use>
                       </svg>
                     </a>
                     <!--Modal-->
-                    <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+                    <div class="modal fade" id="staticBackdrop-more-{{ supply.id }}" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel-more-{{ supply.id }}" aria-hidden="true">
                       <div class="modal-dialog">
                         <div class="modal-content">
                           <div class="modal-header">
-                            <h1 class="modal-title fs-5" id="staticBackdropLabel">{{ supply.item.itemName }}</h1>
+                            <h1 class="modal-title fs-5" id="staticBackdropLabel-more-{{ supply.id }}">{{ supply.item.itemName }}</h1>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                           </div>
                           <div class="modal-body">
-                    
+                            <div class="form mb-3">
+                              <label class="" for="" style="text: bold;">Courier</label>
+                              <input type="text" class="form-control" value="{{ supply.courier }}" disabled style="background-color: white;">
+                            </div>
                             <div class="form mb-3">
                               <label class="" for="" style="text: bold;">Delivered via</label>
                               <input type="text" class="form-control" value="{{ supply.delivered_via }}" disabled style="background-color: white;">
@@ -180,26 +188,117 @@
 
 
                     {% if user.is_superuser %}
-                    <a href="" class="btn btn-success px-0 py-0" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit Supply">
+
+                    <!--Edit Button-->
+                    <a href="" class="btn btn-success px-0 py-0"  data-bs-toggle="modal" data-bs-target="#staticBackdrop-edit-{{ supply.id }}" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit Supply">
                       <svg class="bi m-2" width="16" height="16">
                         <use xlink:href="#edit"><!--Edit--></use>
                       </svg>
                     </a>
-                    <button type="button" class="btn btn-danger px-0 py-0" data-bs-toggle="modal" data-bs-target="#staticBackdrop" data-bs-toggle="tooltip" data-bs-placement="top" title="Delete Supply">
+                    <!--Modal-->
+                    <div class="modal fade" id="staticBackdrop-edit-{{ supply.id }}" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel-edit-{{ supply.id }}" aria-hidden="true">
+                      <div class="modal-dialog">
+                        <div class="modal-content">
+                          <form method="POST" action="{% url "edit-supplies" supply.id %}">
+                            {% csrf_token %}
+                          <div class="modal-header">
+                            <h1 class="modal-title fs-5" id="staticBackdropLabel-edit-{{ supply.id }}">{{ supply.item.itemName }}</h1>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                          </div>
+                          <div class="modal-body">
+                            
+                            <div class="form mb-3">
+                              <label class="" for="" style="text: bold;">Quantity</label>
+                              <input type="text" name="quantity" class="form-control" value="{{ supply.quantity }}" style="background-color: white;">
+                            </div>
+                            <div class="form mb-3">
+                              <label class="" for="" style="text: bold;">Location</label>
+                              <input type="text" name="location" class="form-control" value="{{ supply.location}}"  style="background-color: white;">
+                            </div>
+                            {% comment %} <div class="form mb-3">
+                              <label class="" for="" style="text: bold;">Courier</label>
+                              <input type="text" class="form-control" value="{{ supply.courier }}" disabled style="background-color: white;">
+                            </div> {% endcomment %}
+                            <div class="form mb-3">
+                              <label class="" for="" style="text: bold;">Courier</label>
+                              <select class="form-control" name="courier_dropdown" id="courier_dropdown" style="background-color: white;">
+                                {% for courier in courier_choices %}
+                                <option value="{{ courier.name }}" {% if courier.name == supply.courier %}selected{% endif %}>{{ courier.name }}</option>
+                                {% endfor %}
+                              </select>
+                            
+                            </div>
+
+                            <div class="form mb-3">
+                              <label class="" for="" style="text: bold;">Delivered via</label>
+                              <input type="text" name="delivered_via" class="form-control" value="{{ supply.delivered_via }}"  style="background-color: white;">
+                            </div>
+                            <div class="form mb-3">
+                              <label class="" for="" style="text: bold;">Delivered by</label>
+                              <input type="text" name="delivered_by" class="form-control" value="{{ supply.delivered_by }}"  style="background-color: white;">
+                            </div>
+                            <div class="form mb-3">
+                              <label class="" for="" style="text: bold;">Remarks</label>
+                              <input type="text" name="remarks" class="form-control" value="{{ supply.remarks }}"  style="background-color: white;">
+                            </div>
+                            <div class="form mb-3">
+                              <label class="" for="" style="text: bold;">Inspected by</label>
+                              {% comment %} <input type="text" class="form-control" value="{{ supply.inspected_by }}" disabled style="background-color: white;"> {% endcomment %}
+                              <select class="form-control" name="inspector_dropdown" id="inspector_dropdown" style="background-color: white;">
+                                {% for inspector in inspector_choices %}
+                                <option value="{{ inspector.firstName }} {{ inspector.lastName }}" 
+                                {% if  inspector.firstName|add:" "|add:inspector.lastName == supply.inspected_by %}selected{% endif %}
+                                >
+                                  {{ inspector.firstName }} {{ inspector.lastName }}
+                                </option>
+                                {% endfor %}
+                              </select>
+                            </div>
+                            
+                          </div>
+
+
+
+                          
+                          <div class="modal-footer">
+                            <button type="submit" class="btn btn-primary">
+                              <svg class="bi m-1" width="15" height="15">
+                                <use xlink:href="#save"><!--Save--></use>
+                              </svg>
+                              Save
+                            </button>
+                            <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                              <svg class="bi m-1" width="15" height="15">
+                                <use xlink:href="#close"></use>
+                              </svg>
+                              Close
+                            </button>
+                            
+                          </div>
+                          </form>
+                        </div>
+                      </div>
+                    </div>
+
+
+
+
+                    <!--Delete Button-->
+                    <button type="button" class="btn btn-danger px-0 py-0" data-bs-toggle="modal" data-bs-target="#staticBackdrop-delete-{{ supply.id }}" data-bs-toggle="tooltip" data-bs-placement="top" title="Delete Supply">
                       <svg class="bi m-2" width="16" height="16">
                         <use xlink:href="#delete"></use>
                       </svg>
                     </button>
                     <!--Modal-->
-                    <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+                    <div class="modal fade" id="staticBackdrop-delete-{{ supply.id }}" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel-delete-{{ supply.id }}" aria-hidden="true">
                       <div class="modal-dialog">
                         <div class="modal-content">
                           <div class="modal-header">
-                            <h1 class="modal-title fs-5" id="staticBackdropLabel">Delete</h1>
+                            <h1 class="modal-title fs-5" id="staticBackdropLabel-delete-{{ supply.id }}">Delete</h1>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                           </div>
                           <div class="modal-body">
-                            <p>Are you sure you want to delete?</p>
+                            <p>Are you sure you want to delete {{ supply.item.itemName }} ?</p>
                           </div>
                           <div class="modal-footer">
                             <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
