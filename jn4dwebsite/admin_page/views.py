@@ -1340,6 +1340,12 @@ def editSupplies(request, pk):
 
     return redirect('manage-supplies')
 
+def deleteSupplies(request, pk):
+    supply = Supply.objects.get(id=pk)
+    supply.delete()
+    messages.success(request, f"{supply.item.itemName} has been deleted!")
+    return redirect('manage-supplies')
+
 def addCourierService(request):
     headers = Header.objects.all()
     couriers = CourierService.objects.all()
