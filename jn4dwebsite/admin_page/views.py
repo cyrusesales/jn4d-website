@@ -1002,7 +1002,7 @@ def manageOrders(request):
     page_number2 = request.GET.get('page')
     page_obj_search = paginator2.get_page(page_number2)
 
-    orders = Order.objects.all().order_by('-id')
+    orders = Order.objects.all().order_by('id')
     for order in orders:
         order.cart_status = Cart.objects.filter(
             order_id=order.id
@@ -1032,6 +1032,34 @@ def deleteOrders(request, pk):
     except Exception as e:
             messages.warning(request, f'An error occurred, transaction rolled back: {e}')
             return redirect('manage-orders')
+
+
+def showOrders(request, pk):
+    headers = Header.objects.all()
+    
+    latest_order = Order.objects.get(id=pk)
+    cart_items = Cart.objects.filter(order_id=latest_order.id)
+    # voucher = Voucher.objects.all()
+    applied_codes = request.session.get('applied_vouchers', [])
+    active_vouchers = Voucher.objects.filter(code__in=applied_codes, status='active')
+    voucher_total_discount = sum(v.amount for v in active_vouchers)
+    shippingFee = Decimal('50.00')
+
+    order_value = sum(cart.original_price() for cart in cart_items)
+    discount = sum(cart.discount_price()  for cart in cart_items)
+    total = sum(cart.total_price()  for cart in cart_items) - voucher_total_discount + shippingFee
+
+    context = {
+        'headers': headers,
+        # 'userprofile': userprofile,
+        'latest_order': latest_order,
+        'cart_items': cart_items,
+        'order_value': order_value,
+        'discount': discount,
+        'total': total,
+        'shippingFee': shippingFee,
+    }
+    return render(request, 'show_orders.html', context)
 
 def manageInventory(request):
     headers = Header.objects.all()

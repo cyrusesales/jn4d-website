@@ -64,6 +64,7 @@ urlpatterns = [
 
     path('manage-orders/', views.manageOrders, name='manage-orders'),
     path('delete-orders/<str:pk>', views.deleteOrders, name='delete-orders'),
+    path('show-orders/<str:pk>', views.showOrders, name='show-orders'),
 
     path('manage-inventory/', views.manageInventory, name='manage-inventory'),
 
