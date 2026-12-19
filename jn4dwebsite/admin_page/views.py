@@ -2,7 +2,7 @@ from django.template import loader
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from homepage.forms import HeaderForm
-from homepage.models import Header, Carousel, Category, Product, Item, Placeholder, UserProfile, User, ProductSize, SizeTerm, Voucher, Role, Cart, Wishlist, Order, Supply, CourierService
+from homepage.models import Header, Carousel, Category, Product, Item, Placeholder, UserProfile, User, ProductSize, SizeTerm, Voucher, Role, Cart, Wishlist, Order, Supply, CourierService, Package
 from django.contrib import messages
 import os
 from decimal import Decimal
@@ -1002,7 +1002,7 @@ def manageOrders(request):
     page_number2 = request.GET.get('page')
     page_obj_search = paginator2.get_page(page_number2)
 
-    orders = Order.objects.all().order_by('id')
+    orders = Order.objects.all().order_by('-id')
     for order in orders:
         order.cart_status = Cart.objects.filter(
             order_id=order.id
@@ -1424,3 +1424,15 @@ def deleteCourierService(request, pk):
     courier.delete()
     messages.success(request, f"{courier.name} has been deleted!")
     return redirect('view-courierservice')
+
+
+def managePackage(request):
+    headers = Header.objects.all()
+    packages = Package.objects.all()
+
+    context = {
+        'headers': headers,
+        'packages': packages,
+    } 
+
+    return render(request, 'manage_package.html', context)
