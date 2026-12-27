@@ -13,6 +13,8 @@ from itertools import groupby
 from django.db.models.functions import Coalesce
 from django.db import transaction
 from django.contrib.postgres.aggregates import StringAgg
+from django.template.loader import render_to_string
+from django.utils import timezone
 
 @login_required
 def adminBase(request):
@@ -1428,11 +1430,49 @@ def deleteCourierService(request, pk):
 
 def managePackage(request):
     headers = Header.objects.all()
-    packages = Package.objects.all()
+    packages = (
+        Package.objects
+        .select_related('sizeTerm')
+        .annotate(
+            sizeTerm_pk=F('sizeTerm__id'),
+            term_acronym=F('sizeTerm__acronym'),
+        )
+    ).order_by('-created_at')
+
+    paginator = Paginator(packages, 10)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
 
     context = {
         'headers': headers,
         'packages': packages,
+        'page_obj': page_obj,
     } 
 
     return render(request, 'manage_package.html', context)
+
+def addPackage(request):
+    order_id = request.GET.get('order_id')
+
+    # Request from the dropdown: return the order's details as JSON
+    if order_id:
+        order = Order.objects.filter(id=order_id).first()
+    # cart = Cart.objects.filter(order_id=order.id)
+        if not order:
+            return JsonResponse({'error': 'Order not found'}, status=404)
+
+        return JsonResponse({
+        'firstName': order.firstName,
+        'lastName': order.lastName,
+        'address': order.address,
+        'phone': order.phone,
+        'email': order.email,
+        'payment_method': order.payment_method,
+        'created_at': timezone.localtime(order.created_at).strftime('%Y-%m-%d %H:%M'),
+        })
+
+    # Normal page load: show the form
+    return render(request, 'add_package.html', {
+        'headers': Header.objects.all(),
+        'orders': Order.objects.all(),
+    })
