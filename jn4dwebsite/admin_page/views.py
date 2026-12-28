@@ -1458,7 +1458,8 @@ def addPackage(request):
     # Request from the dropdown: return the order's details as JSON
     if order_id:
         order = Order.objects.filter(id=order_id).first() if order_id.isdecimal() else None
-        # cart = Cart.objects.filter(order_id=order.id).first()
+        cart = Cart.objects.get(order_id=order.id)
+        # supply = Supply.objects.filter(item_id=cart.item_id)
 
         if not order:
             return JsonResponse({'error': 'Order not found'}, status=404)
@@ -1471,6 +1472,11 @@ def addPackage(request):
         'email': order.email,
         'payment_method': order.payment_method,
         'created_at': timezone.localtime(order.created_at).strftime('%Y-%m-%d %H:%M'),
+        'status': cart.status,
+        'itemName': cart.item.itemName,
+        'image': cart.item.image.url if cart and cart.item and cart.item.image else '',
+        'size': cart.size,
+        'quantity': cart.quantity,
         'value': order.value,
         'discount': order.discount,
         'shippingFee': order.shippingFee,

@@ -50,7 +50,7 @@ select {
                 <div class="row">
                   <label for="category" class="form-label">Order ID</label>
                 </div>
-                <div class="row" class="form-control ms-2" style="width: 685px;" >
+                <div class="row" class="form-control ms-2"  >
                   <select name="order_id" id="order_id" style="width: 685px; margin-left: 10px;">
                     <option value="" >--Select Order ID--</option>
                     {% for order in orders %}
@@ -67,12 +67,12 @@ select {
 
               <div class="mb-3">
                 <label for="" class="form-label">Customer's First Name</label>
-                <input type="text" id="firstName" name="firstName" class="form-control" readonly style="width:685px">
+                <input type="text" id="firstName" name="firstName" class="form-control" readonly>
               </div>
 
               <div class="mb-3">
                 <label for="" class="form-label">Customer's Last Name</label>
-                <input type="text" id="lastName" name="lastName" class="form-control" readonly style="width:685px">
+                <input type="text" id="lastName" name="lastName" class="form-control" readonly>
               </div>
 
               <div class="mb-3">
@@ -108,7 +108,7 @@ select {
                 <label for="" class="form-label">Image</label>
                 <div class="row mb-2" style="width: 200px; height: 100px;">
 
-                  <img src="" alt="Image Here" class="" width="150" height="100"/>
+                  <img id="image" name="image" alt="Image Here" class="" width="150" height="100"/>
 
                 </div>
               </div>
@@ -219,7 +219,7 @@ select {
 
 
 <script>
-const fields = ['firstName', 'lastName', 'address', 'phone', 'email', 'payment_method', 'created_at', 'value', 'discount', 'shippingFee', 'total'];
+const fields = ['firstName', 'lastName', 'address', 'phone', 'email', 'payment_method', 'created_at', 'value', 'discount', 'shippingFee', 'total', 'status', 'itemName', 'size', 'quantity'];
 const moneyFields = ['value', 'discount', 'shippingFee', 'total'];
 const usd = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' });
 
@@ -229,7 +229,13 @@ function fill(data) {
     if (moneyFields.includes(f) && v !== '') v = usd.format(v);
     document.getElementById(f).value = v;
   });
+
+  const img = document.getElementById('image');
+  if (data.image) img.src = data.image;
+  else img.removeAttribute('src');
 }
+
+
 
 document.getElementById('order_id').addEventListener('change', function(){
   if (!this.value) return fill({});
@@ -245,6 +251,8 @@ document.getElementById('order_id').addEventListener('change', function(){
       fill({});  // don't leave the previous order's data on screen
     });
 });
+
+
 </script>
 
 {% endblock %}
