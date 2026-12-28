@@ -1451,13 +1451,15 @@ def managePackage(request):
 
     return render(request, 'manage_package.html', context)
 
+@login_required
 def addPackage(request):
     order_id = request.GET.get('order_id')
 
     # Request from the dropdown: return the order's details as JSON
     if order_id:
-        order = Order.objects.filter(id=order_id).first()
-    # cart = Cart.objects.filter(order_id=order.id)
+        order = Order.objects.filter(id=order_id).first() if order_id.isdecimal() else None
+        # cart = Cart.objects.filter(order_id=order.id).first()
+
         if not order:
             return JsonResponse({'error': 'Order not found'}, status=404)
 
@@ -1469,6 +1471,10 @@ def addPackage(request):
         'email': order.email,
         'payment_method': order.payment_method,
         'created_at': timezone.localtime(order.created_at).strftime('%Y-%m-%d %H:%M'),
+        'value': order.value,
+        'discount': order.discount,
+        'shippingFee': order.shippingFee,
+        'total': order.total,
         })
 
     # Normal page load: show the form

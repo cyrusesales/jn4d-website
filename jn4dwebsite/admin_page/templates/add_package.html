@@ -1,4 +1,5 @@
 {% extends "admin_base.html" %} {% block title %}Add Package{%endblock %} {% block content %}
+{% load humanize %}
 <link
   href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
   rel="stylesheet"
@@ -66,33 +67,83 @@ select {
 
               <div class="mb-3">
                 <label for="" class="form-label">Customer's First Name</label>
-                <input type="text" id="firstName" name="firstName" value="1" min="1" class="form-control" style="width:685px">
+                <input type="text" id="firstName" name="firstName" class="form-control" readonly style="width:685px">
               </div>
 
               <div class="mb-3">
                 <label for="" class="form-label">Customer's Last Name</label>
-                <input type="text" id="lastName" name="lastName" value="1" min="1" class="form-control" style="width:685px">
+                <input type="text" id="lastName" name="lastName" class="form-control" readonly style="width:685px">
               </div>
 
               <div class="mb-3">
                 <label for="" class="form-label">Address</label>
-                <input type="text" id="address" name="address" class="form-control" />
+                <input type="text" id="address" name="address" class="form-control" readonly/>
               </div>
               <div class="mb-3">
                 <label for="" class="form-label">Phone Number</label>
-                <input type="text" id="phone" name="phone" class="form-control" />
+                <input type="text" id="phone" name="phone" class="form-control" readonly/>
               </div>
               <div class="mb-3">
                 <label for="" class="form-label">Email Address</label>
-                <input type="text" id="email" name="email" class="form-control" />
+                <input type="text" id="email" name="email" class="form-control" readonly/>
               </div>
               <div class="mb-3">
                 <label for="" class="form-label">Payment Method</label>
-                <input type="text" id="payment_method" name="payment_method" class="form-control" />
+                <input type="text" id="payment_method" name="payment_method" class="form-control" readonly/>
               </div>
               <div class="mb-3">
                 <label for="" class="form-label">Order Date</label>
-                <input type="text" id="created_at" name="created_at" class="form-control" />
+                <input type="text" id="created_at" name="created_at" class="form-control" readonly/>
+              </div>
+
+              <div class="mb-3">
+                <label for="" class="form-label">Status</label>
+                <input type="text" id="status" name="status" class="form-control" readonly/>
+              </div>
+              <div class="mb-3">
+                <label for="" class="form-label">Item Name</label>
+                <input type="text" id="itemName" name="itemName" class="form-control" readonly/>
+              </div>
+              <div class="mb-3">
+                <label for="" class="form-label">Image</label>
+                <div class="row mb-2" style="width: 200px; height: 100px;">
+
+                  <img src="" alt="Image Here" class="" width="150" height="100"/>
+
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="" class="form-label">Size</label>
+                <input type="text" id="size" name="size" class="form-control" readonly/>
+              </div>
+              <div class="mb-3">
+                <label for="" class="form-label">Quantity</label>
+                <input type="text" id="quantity" name="quantity" class="form-control" readonly/>
+              </div>
+              <div class="mb-3">
+                <label for="" class="form-label">Original Price</label>
+                <input type="text" id="value" name="value" value=₱{{value|floatformat:2|intcomma}} class="form-control" readonly/>
+              </div>
+              <div class="mb-3">
+                <label for="" class="form-label">Discount</label>
+                <input type="text" id="discount" name="discount" value=₱{{discount|floatformat:2|intcomma}} class="form-control" readonly/>
+              </div>
+              <div class="mb-3">
+                <label for="" class="form-label">Shipping Fee</label>
+                <input type="text" id="shippingFee" name="shippingFee" value=₱{{shippingFee|floatformat:2|intcomma}} class="form-control" readonly/>
+              </div>
+              <div class="mb-3">
+                <label for="" class="form-label">Total</label>
+                <input type="text" id="total" name="total" value=₱{{total|floatformat:2|intcomma}} class="form-control" readonly/>
+              </div>
+
+              <div class="mb-3">
+                <label for="" class="form-label">Stocks</label>
+                <input type="text" id="stocks_quantity" name="stocks_quantity" class="form-control" readonly/>
+              </div>
+              <div class="mb-3">
+                <label for="" class="form-label">Location</label>
+                <input type="text" id="location" name="location" class="form-control" readonly/>
               </div>
 
 {% comment %}               
@@ -168,22 +219,31 @@ select {
 
 
 <script>
-const  fields = ['firstName', 'lastName', 'address', 'phone', 'email', 'payment_method', 'created_at'];
+const fields = ['firstName', 'lastName', 'address', 'phone', 'email', 'payment_method', 'created_at', 'value', 'discount', 'shippingFee', 'total'];
+const moneyFields = ['value', 'discount', 'shippingFee', 'total'];
+const usd = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' });
 
 function fill(data) {
-  fields.forEach(f => document.getElementById(f).value = data[f] ?? '');
+  fields.forEach(f => {
+    let v = data[f] ?? '';
+    if (moneyFields.includes(f) && v !== '') v = usd.format(v);
+    document.getElementById(f).value = v;
+  });
 }
 
 document.getElementById('order_id').addEventListener('change', function(){
   if (!this.value) return fill({});
 
-  fetch(`{% url 'add-package' %}?order_id=${this.value}`)
+  fetch(`{% url 'add-package' %}?order_id=${encodeURIComponent(this.value)}`)
     .then(response => {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return response.json();
     })
     .then(fill)
-    .catch(error => console.error(error));
+    .catch(error => {
+      console.error(error);
+      fill({});  // don't leave the previous order's data on screen
+    });
 });
 </script>
 

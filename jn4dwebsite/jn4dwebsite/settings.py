@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'homepage',
     'admin_page',
     'django_countries',
+    'django.contrib.humanize',
 ]
 
 MIDDLEWARE = [
