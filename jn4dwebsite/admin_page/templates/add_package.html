@@ -96,30 +96,14 @@ select {
                 <input type="text" id="created_at" name="created_at" class="form-control" readonly/>
               </div>
 
-              <div class="mb-3">
-                <label for="" class="form-label">Status</label>
-                <input type="text" id="status" name="status" class="form-control" readonly/>
-              </div>
-              <div class="mb-3">
-                <label for="" class="form-label">Item Name</label>
-                <input type="text" id="itemName" name="itemName" class="form-control" readonly/>
-              </div>
-              <div class="mb-3">
-                <label for="" class="form-label">Image</label>
-                <div class="row mb-2" style="width: 200px; height: 100px;">
+              <table class="table align-middle">
+                <thead>
+                  <tr><th>Image</th><th>Item</th><th>Size</th><th>Qty</th><th>Status</th></tr>
+                </thead>
+                <tbody id="items"></tbody>
+              </table>
 
-                  <img id="image" name="image" alt="Image Here" class="" width="150" height="100"/>
-
-                </div>
-              </div>
-              <div class="mb-3">
-                <label for="" class="form-label">Size</label>
-                <input type="text" id="size" name="size" class="form-control" readonly/>
-              </div>
-              <div class="mb-3">
-                <label for="" class="form-label">Quantity</label>
-                <input type="text" id="quantity" name="quantity" class="form-control" readonly/>
-              </div>
+              
               <div class="mb-3">
                 <label for="" class="form-label">Original Price</label>
                 <input type="text" id="value" name="value" value=₱{{value|floatformat:2|intcomma}} class="form-control" readonly/>
@@ -145,6 +129,7 @@ select {
                 <label for="" class="form-label">Location</label>
                 <input type="text" id="location" name="location" class="form-control" readonly/>
               </div>
+
 
 {% comment %}               
               <div class="mb-3 col">
@@ -219,7 +204,7 @@ select {
 
 
 <script>
-const fields = ['firstName', 'lastName', 'address', 'phone', 'email', 'payment_method', 'created_at', 'value', 'discount', 'shippingFee', 'total', 'status', 'itemName', 'size', 'quantity'];
+const fields = ['firstName', 'lastName', 'address', 'phone', 'email', 'payment_method', 'created_at', 'value', 'discount', 'shippingFee', 'total'];
 const moneyFields = ['value', 'discount', 'shippingFee', 'total'];
 const usd = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' });
 
@@ -230,9 +215,25 @@ function fill(data) {
     document.getElementById(f).value = v;
   });
 
-  const img = document.getElementById('image');
-  if (data.image) img.src = data.image;
-  else img.removeAttribute('src');
+  const tbody = document.getElementById('items');
+  tbody.replaceChildren();  // clear the previous order
+
+  (data.items ?? []).forEach(item => {
+    const row = tbody.insertRow();
+
+    const imageCell = row.insertCell();
+    if (item.image) {
+      const img = document.createElement('img');
+      img.src = item.image;
+      img.alt = item.itemName;
+      img.width = 100;
+      imageCell.appendChild(img);
+    }
+
+    [item.itemName, item.size, item.quantity, item.status].forEach(v => {
+      row.insertCell().textContent = v ?? '';
+    });
+  });
 }
 
 
@@ -251,7 +252,6 @@ document.getElementById('order_id').addEventListener('change', function(){
       fill({});  // don't leave the previous order's data on screen
     });
 });
-
 
 </script>
 

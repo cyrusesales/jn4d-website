@@ -98,7 +98,14 @@
                     {{ order.supplylocation }}
                   </td>
                   
-                  <td>{{ order.supplystatus}}</td>
+                  
+                  {% if order.supplystatus == "In Stock" %}
+                    <td style="color:green;">{{ order.supplystatus }}</td>
+                  {% else %}
+                    <td style="color:red;">{{ order.supplystatus }}</td>
+                  {% endif %}
+                    
+                  
                 
                 </tr>
                   
