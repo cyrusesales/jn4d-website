@@ -1465,10 +1465,30 @@ def addPackage(request):
 
         carts = Cart.objects.filter(order_id=order.id).select_related('item')
 
+        items = []
+        for c in carts:
+            supplies = Supply.objects.filter(item_id=c.item_id, sizeTerm__acronym=c.size)
+
+            items.append({
+                'itemName': c.item.itemName,
+                'image': c.item.image.url if c.item.image else '',
+                'size': c.size,
+                'quantity': c.quantity,
+                'status': c.status,
+                'supplyQuantity': '\n'.join(str(s.quantity) for s in supplies),
+                'location': '\n'.join(str(s.location) for s in supplies),
+            })
+
         return JsonResponse({
             'firstName': order.firstName,
             'lastName': order.lastName,
-            'address': order.address,
+            'address': ', '.join(str(p) for p in [
+                order.address,
+                order.district,
+                order.city,
+                order.province,
+                order.postalcode,
+            ] if p),
             'phone': order.phone,
             'email': order.email,
             'payment_method': order.payment_method,
@@ -1477,13 +1497,7 @@ def addPackage(request):
             'discount': order.discount,
             'shippingFee': order.shippingFee,
             'total': order.total,
-            'items': [{
-                'itemName': c.item.itemName,
-                'image': c.item.image.url if c.item.image else '',
-                'size': c.size,
-                'quantity': c.quantity,
-                'status': c.status,
-            } for c in carts]
+            'items': items,
         })
 
     # Normal page load: show the form
