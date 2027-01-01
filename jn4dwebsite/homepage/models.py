@@ -265,11 +265,19 @@ class Supply(models.Model):
         return str(self.item.itemName)
 
 class Package(models.Model):
-    order = models.ForeignKey(Order, on_delete=models.PROTECT, blank=True, null=True)
-    cart = models.ForeignKey(Cart, on_delete=models.PROTECT, blank=True, null=True)
-    supply = models.ForeignKey(Supply, on_delete=models.PROTECT, blank=True, null=True)
-    sizeTerm = models.ForeignKey(SizeTerm, on_delete=models.PROTECT, blank=True, null=True)
     user = models.ForeignKey(User, on_delete=models.PROTECT, blank=True, null=True)
+    order = models.ForeignKey(Order, on_delete=models.PROTECT, blank=True, null=True)
+    firstName = models.CharField(max_length=100, blank=True, null=True)
+    lastName = models.CharField(max_length=100, blank=True, null=True)
+    address = models.CharField(max_length=100, blank=True, null=True)
+    phone = models.CharField(max_length=20, blank=True, null=True)
+    email = models.EmailField(max_length=254, blank=True, null=True)
+    payment_method = models.CharField(max_length=50, blank=True, null=True)    
+    value = models.DecimalField(max_digits=12, decimal_places=2, blank=True, null=True)
+    discount = models.DecimalField(max_digits=12, decimal_places=2, blank=True, null=True)
+    voucher = models.DecimalField(max_digits=12, decimal_places=2, blank=True, null=True)
+    shippingFee = models.DecimalField(max_digits=12, decimal_places=2, blank=True, null=True)
+    total = models.DecimalField(max_digits=12, decimal_places=2, blank=True, null=True) 
     label_image = models.ImageField(upload_to='package_label/', blank=True, null=True)
     left_image = models.ImageField(upload_to='package_left/', blank=True, null=True)
     right_image = models.ImageField(upload_to='package_right/', blank=True, null=True)
@@ -280,4 +288,10 @@ class Package(models.Model):
 
     def __str__(self):
         return str(self.cart.item.itemName)
+
+class PackageItem(models.Model):
+    package = models.ForeignKey(Package, on_delete=models.CASCADE, related_name="items")
+    itemName = models.CharField(max_length=200)
+    size = models.CharField(max_length=20)
+    quantity = models.PositiveBigIntegerField()
 

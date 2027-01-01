@@ -2,7 +2,7 @@ from django.template import loader
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from homepage.forms import HeaderForm
-from homepage.models import Header, Carousel, Category, Product, Item, Placeholder, UserProfile, User, ProductSize, SizeTerm, Voucher, Role, Cart, Wishlist, Order, Supply, CourierService, Package
+from homepage.models import Header, Carousel, Category, Product, Item, Placeholder, UserProfile, User, ProductSize, SizeTerm, Voucher, Role, Cart, Wishlist, Order, Supply, CourierService, Package, PackageItem
 from django.contrib import messages
 import os
 from decimal import Decimal
@@ -15,6 +15,8 @@ from django.db import transaction
 from django.contrib.postgres.aggregates import StringAgg
 from django.template.loader import render_to_string
 from django.utils import timezone
+from django.forms import ImageField
+from django.core.exceptions import ValidationError
 
 @login_required
 def adminBase(request):
@@ -1387,6 +1389,7 @@ def addCourierService(request):
         couriers.save()
         messages.success(request, f"{couriers.name} successfully added!")
         return redirect("view-courierservice")
+    
     context = {
         'headers': headers,
         'couriers': couriers
@@ -1430,14 +1433,7 @@ def deleteCourierService(request, pk):
 
 def managePackage(request):
     headers = Header.objects.all()
-    packages = (
-        Package.objects
-        .select_related('sizeTerm')
-        .annotate(
-            sizeTerm_pk=F('sizeTerm__id'),
-            term_acronym=F('sizeTerm__acronym'),
-        )
-    ).order_by('-created_at')
+    packages = Package.objects.all().order_by('-created_at')
 
     paginator = Paginator(packages, 10)
     page_number = request.GET.get('page')
@@ -1451,8 +1447,71 @@ def managePackage(request):
 
     return render(request, 'manage_package.html', context)
 
+def full_address(order):
+    parts = [order.address, order.district, order.city, order.province, order.postalcode]
+    return ', '.join(str(p) for p in parts if p)
+
 @login_required
 def addPackage(request):
+    # save button
+    if request.method == "POST":
+            order_id = request.POST.get("order_id", "")
+            order = get_object_or_404(Order, id=order_id if order_id.isdecimal() else None)
+            carts = Cart.objects.filter(order_id=order.id).select_related('item')
+            IMAGE_FIELDS = ['label_image', 'left_image', 'right_image', 'top_image', 'back_image']
+
+            images = {name: request.FILES[name] for name in IMAGE_FIELDS if name in request.FILES}
+            try:
+                for f in images.values():
+                    ImageField().clean(f) # rejects non-image files
+            except ValidationError as e:
+                messages.error(request, ' '.join(e.messages))
+                return redirect('add-package')
+
+            with transaction.atomic(): #save all rows, or more
+                package = Package.objects.create(
+                    user = request.user,
+                    order_id = order.id,
+                    firstName = order.firstName,
+                    lastName = order.lastName,
+                    address = full_address(order),
+                    phone = order.phone,
+                    email = order.email,
+                    payment_method = order.payment_method,
+                    value = order.value,
+                    discount = order.discount,
+                    shippingFee = order.shippingFee,
+                    total = order.total,
+                    remarks=request.POST.get('remarks', '')[:200],
+                    **images,
+                )
+    
+                PackageItem.objects.bulk_create([
+                    PackageItem(
+                        package=package,
+                        itemName=c.item.itemName,
+                        size=c.size,
+                        quantity=c.quantity,
+                    )
+                    for c in carts
+                ])
+
+                for c in carts:
+                    supplies = Supply.objects.filter(item_id=c.item_id, sizeTerm__acronym=c.size)
+                    c.status = "To receive"
+                    for s in supplies:
+                        s.quantity = s.quantity - c.quantity
+                        if s.quantity == 0:
+                            s.location = ""
+                        s.save()
+                    c.save()   
+            # return redirect('add-package')
+    
+            messages.success(request, "New Pacakage has been added")
+            return redirect('manage-package')
+
+
+    # order picked from the dropdown: return JSON
     order_id = request.GET.get('order_id')
 
     # Request from the dropdown: return the order's details as JSON
@@ -1482,13 +1541,7 @@ def addPackage(request):
         return JsonResponse({
             'firstName': order.firstName,
             'lastName': order.lastName,
-            'address': ', '.join(str(p) for p in [
-                order.address,
-                order.district,
-                order.city,
-                order.province,
-                order.postalcode,
-            ] if p),
+            'address': full_address(order),
             'phone': order.phone,
             'email': order.email,
             'payment_method': order.payment_method,
@@ -1505,3 +1558,10 @@ def addPackage(request):
         'headers': Header.objects.all(),
         'orders': Order.objects.all(),
     })
+
+
+def deletePackage(request, pk):
+    package = Package.objects.get(id=pk)
+    package.delete()
+    messages.success(request, f'{package.id} has been deleted!')
+    return redirect('manage-package')

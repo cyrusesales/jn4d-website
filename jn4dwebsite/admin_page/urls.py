@@ -85,4 +85,5 @@ urlpatterns = [
 
     path('manage-package/', views.managePackage, name='manage-package'),
     path('add-package/', views.addPackage, name='add-package'),
+    path('delete-package/<str:pk>', views.deletePackage, name='delete-package'),
 ]

@@ -192,7 +192,7 @@
                     {% if user.is_superuser %}
 
                     <!--Edit Button-->
-                    <a href="" class="btn btn-success px-0 py-0"  data-bs-toggle="modal" data-bs-target="#staticBackdrop-edit-{{ package.id }}" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit Supply">
+                    <a href="" class="btn btn-success px-0 py-0"  data-bs-toggle="modal" data-bs-target="#staticBackdrop-edit-{{ package.id }}" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit Package">
                       <svg class="bi m-2" width="16" height="16">
                         <use xlink:href="#edit"><!--Edit--></use>
                       </svg>
@@ -286,7 +286,7 @@
 
 
                     <!--Delete Button-->
-                    <button type="button" class="btn btn-danger px-0 py-0" data-bs-toggle="modal" data-bs-target="#staticBackdrop-delete-{{ package.id }}" data-bs-toggle="tooltip" data-bs-placement="top" title="Delete Supply">
+                    <button type="button" class="btn btn-danger px-0 py-0" data-bs-toggle="modal" data-bs-target="#staticBackdrop-delete-{{ package.id }}" data-bs-toggle="tooltip" data-bs-placement="top" title="Delete Package">
                       <svg class="bi m-2" width="16" height="16">
                         <use xlink:href="#delete"></use>
                       </svg>
@@ -300,7 +300,7 @@
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                           </div>
                           <div class="modal-body">
-                            <p>Are you sure you want to delete {{ package.item.itemName }} ?</p>
+                            <p>Are you sure you want to delete Package ID #{{ package.id }} ?</p>
                           </div>
                           <div class="modal-footer">
                             <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
@@ -309,7 +309,7 @@
                               </svg>
                               Close
                             </button>
-                            <a href="" class="btn btn-danger">
+                            <a href="{% url "delete-package" package.id %}" class="btn btn-danger">
                               <svg class="bi m-1" width="15" height="15">
                                 <use xlink:href="#delete"></use>
                               </svg>
